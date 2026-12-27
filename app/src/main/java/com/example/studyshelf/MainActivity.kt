@@ -72,9 +72,13 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openFileTree(treeUri: Uri) {
+        val rootName = treeUri.lastPathSegment?.substringAfterLast(":")?.ifEmpty { treeUri.lastPathSegment } ?: ""
+        val rootDocId = DocumentsContract.getTreeDocumentId(treeUri)
         val intent = Intent(this, FileTreeActivity::class.java).apply {
             putExtra(FileTreeActivity.EXTRA_TREE_URI, treeUri)
-            putExtra(FileTreeActivity.EXTRA_TREE_DOC_ID, DocumentsContract.getTreeDocumentId(treeUri))
+            putExtra(FileTreeActivity.EXTRA_TREE_DOC_ID, rootDocId)
+            putStringArrayListExtra(FileTreeActivity.EXTRA_TREE_PATH_NAMES, ArrayList(listOf(rootName)))
+            putStringArrayListExtra(FileTreeActivity.EXTRA_TREE_PATH_DOC_IDS, ArrayList(listOf(rootDocId)))
         }
         startActivity(intent)
     }

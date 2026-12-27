@@ -2,7 +2,10 @@ package com.example.studyshelf
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import android.content.Context
 import com.example.studyshelf.data.FileRepository
+import com.example.studyshelf.data.PrefStorage
+import com.example.studyshelf.data.SortMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.StateFlow
@@ -16,10 +19,21 @@ data class FileTreeUiState(
 )
 
 class FileTreeViewModel(
+    private val context: Context,
     private val repository: FileRepository,
     private val treeUri: android.net.Uri,
     private val currentDocId: String
 ) : ViewModel() {
+
+    private val prefs = PrefStorage.init(context)
+    private val savedMode = SortMode.valueOf(prefs.loadSortMode())
+
+    private val _sortMode = MutableStateFlow(savedMode)
+    val sortMode: StateFlow<SortMode> = _sortMode.stateIn(
+        viewModelScope,
+        started = kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5000),
+        initialValue = savedMode
+    )
 
     private val _uiState = MutableStateFlow(FileTreeUiState(isLoading = true))
     val uiState: StateFlow<FileTreeUiState> = _uiState.stateIn(
@@ -41,10 +55,25 @@ class FileTreeViewModel(
             _uiState.update { it.copy(isLoading = true, error = null) }
             try {
                 val items = repository.listChildren(treeUri, currentDocId)
-                _uiState.update { FileTreeUiState(items = items, isLoading = false) }
+                val sorted = repository.sortItems(items, _sortMode.value)
+                _uiState.update { FileTreeUiState(items = sorted, isLoading = false) }
             } catch (e: Exception) {
                 _uiState.update { FileTreeUiState(items = emptyList(), isLoading = false, error = e.message) }
             }
+        }
+    }
+
+    fun toggleSort() {
+        viewModelScope.launch {
+            val next = when (_sortMode.value) {
+                SortMode.NameAsc -> SortMode.NameDesc
+                SortMode.NameDesc -> SortMode.SizeAsc
+                SortMode.SizeAsc -> SortMode.SizeDesc
+                SortMode.SizeDesc -> SortMode.NameAsc
+            }
+            _sortMode.update { next }
+            prefs.saveSortMode(next.name)
+            loadChildren()
         }
     }
 
@@ -105,11 +134,12 @@ class FileTreeViewModel(
 }
 
 class FileTreeViewModelFactory(
+    private val context: Context,
     private val repository: FileRepository,
     private val treeUri: android.net.Uri,
     private val currentDocId: String
 ) : androidx.lifecycle.ViewModelProvider.Factory {
     override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
-        return FileTreeViewModel(repository, treeUri, currentDocId) as T
+        return FileTreeViewModel(context, repository, treeUri, currentDocId) as T
     }
 }

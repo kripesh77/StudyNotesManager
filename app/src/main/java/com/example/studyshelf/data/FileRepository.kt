@@ -13,6 +13,10 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+enum class SortMode {
+    NameAsc, NameDesc, SizeAsc, SizeDesc
+}
+
 class FileRepository(private val resolver: ContentResolver, private val dispatcher: CoroutineDispatcher = Dispatchers.Default) {
 
     data class TreeItem(
@@ -22,6 +26,39 @@ class FileRepository(private val resolver: ContentResolver, private val dispatch
         val mimeType: String?,
         val size: Long
     )
+
+    fun sortItems(items: List<TreeItem>, mode: SortMode): List<TreeItem> = items.sortedWith(Comparator { a, b ->
+        // directories first
+        val dirCmp = if (a.isDirectory == b.isDirectory) 0 else if (a.isDirectory) -1 else 1
+        if (dirCmp != 0) dirCmp else when (mode) {
+            SortMode.NameAsc -> naturalCompare(a.displayName.lowercase(), b.displayName.lowercase())
+            SortMode.NameDesc -> naturalCompare(b.displayName.lowercase(), a.displayName.lowercase())
+            SortMode.SizeAsc -> if (a.size != b.size) if (a.size < b.size) -1 else 1 else 0
+            SortMode.SizeDesc -> if (a.size != b.size) if (a.size > b.size) -1 else 1 else 0
+        }
+    })
+
+    private fun naturalCompare(a: String, b: String): Int {
+        val ai = a.toCharArray()
+        val bi = b.toCharArray()
+        var ia = 0
+        var ib = 0
+        while (ia < ai.size && ib < bi.size) {
+            val ca = ai[ia]
+            val cb = bi[ib]
+            if (ca.isDigit() && cb.isDigit()) {
+                var na: Long = 0
+                while (ia < ai.size && ai[ia].isDigit()) { na = na * 10 + ai[ia].digitToInt(); ia++ }
+                var nb: Long = 0
+                while (ib < bi.size && bi[ib].isDigit()) { nb = nb * 10 + bi[ib].digitToInt(); ib++ }
+                if (na != nb) return if (na < nb) -1 else 1
+            } else {
+                if (ca != cb) return if (ca < cb) -1 else 1
+                ia++; ib++
+            }
+        }
+        return if (ia < ai.size) 1 else if (ib < bi.size) -1 else 0
+    }
 
     suspend fun takePersistablePermission(uri: Intent): Boolean = withContext(dispatcher) {
         resolver.takePersistableUriPermission(
