@@ -108,3 +108,4 @@ Required techniques: render only visible pages plus one on each side, keep a siz
 - Write Rust unit tests for parsing, indexing and search.
 - Keep a `DECISIONS.md` file for any choice not covered here.
 - Ask only when a choice changes user data or this spec. Otherwise choose the simplest option and record it.
+- Never create or substitute a downloaded binary by hand. Tell the user its official source and verify its checksum where one is published.
