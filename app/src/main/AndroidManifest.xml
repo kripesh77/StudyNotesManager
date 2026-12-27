@@ -7,7 +7,7 @@
         android:label="@string/app_name"
         android:theme="@style/Theme.StudyShelf">
         <activity
-            android:name=".MainActivity"
+            android:name="com.example.studyshelf.MainActivity"
             android:exported="true"
             android:label="@string/app_name"
             android:theme="@style/Theme.StudyShelf">
@@ -16,6 +16,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name="com.example.studyshelf.FileTreeActivity"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.StudyShelf"
+            android:exported="false" />
     </application>
 
 </manifest>
