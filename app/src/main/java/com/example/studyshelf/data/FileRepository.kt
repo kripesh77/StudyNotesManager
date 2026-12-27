@@ -95,8 +95,19 @@ class FileRepository(private val resolver: ContentResolver, private val dispatch
     }
 
     suspend fun importFile(sourceUri: Uri, targetTreeUri: Uri, docId: String, fileName: String): Uri = withContext(dispatcher) {
+        // Check if file exists, add " (1)" if so
+        var finalName = fileName
+        val existing = listChildren(targetTreeUri, docId).map { it.displayName }
+        if (existing.contains(fileName)) {
+            val dotIdx = fileName.lastIndexOf('.')
+            if (dotIdx > 0) {
+                finalName = "${fileName.substring(0, dotIdx)} (1)${fileName.substring(dotIdx)}"
+            } else {
+                finalName = "$fileName (1)"
+            }
+        }
         val mime = resolver.getType(sourceUri) ?: "*/*"
-        val targetUri = createFile(targetTreeUri, docId, fileName, mime)
+        val targetUri = createFile(targetTreeUri, docId, finalName, mime)
         resolver.openFileDescriptor(sourceUri, "r").use { srcFd ->
             resolver.openFileDescriptor(targetUri, "w").use { dstFd ->
                 val src = srcFd ?: return@use targetUri

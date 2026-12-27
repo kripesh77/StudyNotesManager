@@ -16,12 +16,14 @@ class PdfViewerActivity : AppCompatActivity() {
             if (input != null) {
             val prefs = getSharedPreferences("pdf_prefs", MODE_PRIVATE)
             val lastPage = prefs.getInt(uri.toString(), 0)
+            pdfView.setBackgroundColor(android.graphics.Color.GRAY)
             pdfView.fromStream(input)
                 .enableSwipe(true)
                 .swipeHorizontal(false)
                 .enableDoubletap(true)
+                .spacing(8)
                 .defaultPage(lastPage)
-                .onPageChange { page, _ ->
+                .onPageChange { page: Int, _ ->
                     prefs.edit().putInt(uri.toString(), page).apply()
                 }
                 .nightMode(false)

@@ -155,7 +155,12 @@ class FileTreeActivity : ComponentActivity() {
     }
 
     private fun importFile(sourceUri: Uri) {
-        val fileName = sourceUri.lastPathSegment ?: "imported_file"
+        val cursor = contentResolver.query(sourceUri, null, null, null, null)
+        val displayName = cursor?.use {
+            val idx = it.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+            if (idx >= 0 && it.moveToFirst()) it.getString(idx) else null
+        }
+        val fileName = displayName ?: "imported_file"
         viewModel.importFile(sourceUri, fileName)
     }
 
@@ -193,12 +198,12 @@ fun FileTreeScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = onCreateFolder) {
-                        Icon(imageVector = Icons.Filled.Add, contentDescription = "Create Folder")
-                    }
-                    IconButton(onClick = onImport) {
-                        Icon(imageVector = Icons.Filled.Add, contentDescription = "Import File")
-                    }
+                IconButton(onClick = onCreateFolder) {
+                    Icon(painter = androidx.compose.ui.res.painterResource(R.drawable.ic_create_folder), contentDescription = "Create new folder")
+                }
+                IconButton(onClick = onImport) {
+                    Icon(painter = androidx.compose.ui.res.painterResource(R.drawable.ic_upload_file), contentDescription = "Upload file")
+                }
                 }
             }
         )
