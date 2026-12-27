@@ -16,7 +16,9 @@ impl fmt::Display for CoreError {
 uniffi::setup_scaffolding!();
 
 mod pdf;
+mod markdown;
 pub use pdf::*;
+pub use markdown::*;
 
 #[uniffi::export]
 fn hello() -> Result<String, CoreError> {

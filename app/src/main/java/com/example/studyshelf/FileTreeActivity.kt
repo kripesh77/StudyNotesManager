@@ -90,6 +90,11 @@ class FileTreeActivity : ComponentActivity() {
                 putExtra(EXTRA_TREE_DOC_ID, item.uri.lastPathSegment)
             }
             startActivity(intent)
+        } else if (item.displayName.endsWith(".md", ignoreCase = true)) {
+            val intent = Intent(this, MarkdownReaderActivity::class.java).apply {
+                putExtra("md_uri", item.uri)
+            }
+            startActivity(intent)
         } else {
             val intent = Intent(this, PdfViewerActivity::class.java).apply {
                 putExtra("pdf_uri", item.uri)

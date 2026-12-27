@@ -734,6 +734,8 @@ internal object IntegrityCheckingUniffiLib {
     internal fun ensureInitialized() = Unit
     external fun uniffi_studyshelf_core_checksum_func_hello(
     ): Int
+    external fun uniffi_studyshelf_core_checksum_func_markdown_to_html(
+    ): Int
     external fun uniffi_studyshelf_core_checksum_func_get_page_aspect_ratio(
     ): Int
     external fun uniffi_studyshelf_core_checksum_func_get_page_count(
@@ -757,6 +759,8 @@ internal object UniffiLib {
 
     internal fun ensureInitialized() = Unit
     external fun uniffi_studyshelf_core_fn_func_hello(uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_studyshelf_core_fn_func_markdown_to_html(`markdown`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_studyshelf_core_fn_func_get_page_aspect_ratio(`pdfBytes`: RustBuffer.ByValue,`pageIndex`: Int,uniffi_out_err: Pointer, 
     ): Float
@@ -884,6 +888,9 @@ private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
 @Suppress("UNUSED_PARAMETER")
 private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_studyshelf_core_checksum_func_hello() and 0xFFFF) != 22308) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_studyshelf_core_checksum_func_markdown_to_html() and 0xFFFF) != 36668) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_studyshelf_core_checksum_func_get_page_aspect_ratio() and 0xFFFF) != 36602) {
@@ -1302,6 +1309,17 @@ public object FfiConverterTypePdfError : FfiConverterRustBuffer<PdfException> {
     UniffiLib.uniffi_studyshelf_core_fn_func_hello(
     
         _status)
+}
+    )
+    }
+    
+ fun `markdownToHtml`(`markdown`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_studyshelf_core_fn_func_markdown_to_html(
+    
+        
+        FfiConverterString.lower(`markdown`),_status)
 }
     )
     }
