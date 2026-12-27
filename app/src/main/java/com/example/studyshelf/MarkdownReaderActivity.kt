@@ -2,6 +2,7 @@ package com.example.studyshelf
 
 import android.net.Uri
 import android.os.Bundle
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
@@ -12,20 +13,34 @@ class MarkdownReaderActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val webView = WebView(this)
         setContentView(webView)
-        webView.webViewClient = WebViewClient()
-        webView.settings.javaScriptEnabled = false
+        val settings = webView.settings
+        settings.javaScriptEnabled = true
+        settings.allowFileAccess = true
+        settings.allowContentAccess = false
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                return true // block all navigation
+            }
+        }
         val uri = intent.getParcelableExtra<Uri>("md_uri")
         if (uri != null) {
             val text = contentResolver.openInputStream(uri)?.bufferedReader()?.readText() ?: ""
-            val html = markdownToHtml(text)
-            val fullHtml = """<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-                body { font-family: sans-serif; padding: 16px; }
-                table { border-collapse: collapse; width: 100%; }
-                th, td { border: 1px solid #ccc; padding: 8px; }
-                pre { background: #f4f4f4; padding: 12px; overflow-x: auto; }
-                code { background: #f4f4f4; padding: 2px 4px; }
-            </style></head><body>$html</body></html>"""
-            webView.loadDataWithBaseURL(null, fullHtml, "text/html", "UTF-8", null)
+            val darkMode = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+            val html = markdownToHtml(text, darkMode)
+            val bg = if (darkMode) "#1e1e1e" else "#ffffff"
+            val fg = if (darkMode) "#e0e0e0" else "#000000"
+            val fullHtml = """<!DOCTYPE html><html><head><meta charset="utf-8">
+                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' content:; font-src 'self';">
+                <style>
+                    body { font-family: sans-serif; padding: 16px; background: $bg; color: $fg; }
+                    table { border-collapse: collapse; width: 100%; }
+                    th, td { border: 1px solid #888; padding: 8px; }
+                    pre { background: #333; color: #eee; padding: 12px; overflow-x: auto; border-radius: 4px; }
+                    code { background: #333; color: #eee; padding: 2px 4px; border-radius: 2px; }
+                    img { max-width: 100%; }
+                    .dark { }
+                </style></head><body>$html</body></html>"""
+            webView.loadDataWithBaseURL("file:///android_asset/", fullHtml, "text/html", "UTF-8", null)
         }
     }
 }

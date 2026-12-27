@@ -14,9 +14,9 @@ android {
         targetSdk = 29
         versionCode = 1
         versionName = "1.0"
-    ndk {
-        abiFilters.add("armeabi-v7a")
-    }
+        ndk {
+            abiFilters.add("armeabi-v7a")
+        }
     }
 
     buildTypes {
@@ -53,57 +53,61 @@ dependencies {
 }
 
 val rustCoreDir = rootProject.file("rust/core")
+val jniLibsDir = file("src/main/jniLibs/armeabi-v7a")
 
 val ndkHome = System.getenv("ANDROID_NDK_HOME")?.takeIf { it.isNotEmpty() }
-    ?: "/c/Program Files/Android/android-ndk-r30"
+    ?: "C:/Program Files/Android/android-ndk-r30"
 val androidHome = System.getenv("ANDROID_HOME")?.takeIf { it.isNotEmpty() }
-    ?: "/c/Users/kg977/AppData/Local/Android/Sdk"
+    ?: "C:/Users/kg977/AppData/Local/Android/Sdk"
+val msvcPath = "C:/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64"
 
-fun cargoNdkBuildTask(abi: String, rustTarget: String) {
-    val taskName = "cargoNdkBuild$abi"
-    tasks.register(taskName, Exec::class) {
-        group = "cargo-ndk"
-        description = "Build Rust library for $abi via cargo-ndk"
-        commandLine(
-            "cargo", "ndk", "build", "--target", rustTarget
-        )
-        workingDir = rustCoreDir
-        environment = mapOf(
-            "ANDROID_NDK_HOME" to ndkHome,
-            "ANDROID_HOME" to androidHome,
-            "ANDROID_SDK_ROOT" to androidHome,
-        )
-    }
+// Single task chain: build Rust in release, copy .so, generate bindings
+tasks.register<Exec>("buildRustRelease") {
+    group = "rust"
+    description = "Build Rust library in release mode for armeabi-v7a"
+    workingDir = rustCoreDir
+    commandLine("cargo", "ndk", "-t", "armeabi-v7a", "build", "--release")
+    environment = mapOf(
+        "ANDROID_NDK_HOME" to ndkHome,
+        "ANDROID_HOME" to androidHome,
+        "ANDROID_SDK_ROOT" to androidHome,
+        "PATH" to "$msvcPath;${System.getenv("PATH")}",
+    )
 }
 
-fun copyNdkLibTask(abi: String, rustTarget: String) {
-    val taskName = "copyNdkLib$abi"
-    tasks.register(taskName, Copy::class) {
-        group = "cargo-ndk"
-        description = "Copy Rust .so for $abi into jniLibs"
-        dependsOn("cargoNdkBuild$abi")
-        from("$rustCoreDir/target/$rustTarget/debug/libstudyshelf_core.so")
-        into("$projectDir/src/main/jniLibs/$abi")
-    }
+tasks.register<Copy>("copyRustLib") {
+    group = "rust"
+    description = "Copy release .so to jniLibs"
+    dependsOn("buildRustRelease")
+    from("$rustCoreDir/target/armv7-linux-androideabi/release/libstudyshelf_core.so")
+    into(jniLibsDir)
 }
 
-val abiTargets = mapOf(
-    "armeabi-v7a" to "armv7-linux-androideabi",
-    "arm64-v8a" to "aarch64-linux-android",
-    "x86_64" to "x86_64-linux-android"
-)
-
-abiTargets.forEach { (abi, rustTarget) ->
-    cargoNdkBuildTask(abi, rustTarget)
-    copyNdkLibTask(abi, rustTarget)
+tasks.register<Exec>("buildUniffiBindgen") {
+    group = "rust"
+    description = "Build uniffi-bindgen binary"
+    workingDir = rustCoreDir
+    commandLine("cargo", "build", "--bin", "uniffi-bindgen", "--release")
+    environment = mapOf(
+        "PATH" to "$msvcPath;${System.getenv("PATH")}",
+    )
 }
 
-// tasks.named("preBuild") {
-//     dependsOn(abiTargets.keys.map { "copyNdkLib$it" })
-// }
+tasks.register<Exec>("generateUniffiBindings") {
+    group = "rust"
+    description = "Generate Kotlin bindings from release build"
+    dependsOn("buildRustRelease", "buildUniffiBindgen", "copyRustLib")
+    workingDir = rustCoreDir
+    commandLine(
+        "$rustCoreDir/target/release/uniffi-bindgen.exe",
+        "generate",
+        "--library", "$rustCoreDir/target/release/studyshelf_core.dll",
+        "--language", "kotlin",
+        "--out-dir", "$projectDir/src/main/java"
+    )
+}
 
-tasks.register("buildAllNdkLibs") {
-    group = "cargo-ndk"
-    description = "Build all Rust .so libraries via cargo-ndk"
-    dependsOn(abiTargets.keys.map { "copyNdkLib$it" })
+// Make preBuild depend on the whole chain
+tasks.named("preBuild") {
+    dependsOn("generateUniffiBindings")
 }

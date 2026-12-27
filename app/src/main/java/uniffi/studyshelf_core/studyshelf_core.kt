@@ -760,7 +760,7 @@ internal object UniffiLib {
     internal fun ensureInitialized() = Unit
     external fun uniffi_studyshelf_core_fn_func_hello(uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_studyshelf_core_fn_func_markdown_to_html(`markdown`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    external fun uniffi_studyshelf_core_fn_func_markdown_to_html(`markdown`: RustBuffer.ByValue,`darkMode`: Byte,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_studyshelf_core_fn_func_get_page_aspect_ratio(`pdfBytes`: RustBuffer.ByValue,`pageIndex`: Int,uniffi_out_err: Pointer, 
     ): Float
@@ -890,7 +890,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_studyshelf_core_checksum_func_hello() and 0xFFFF) != 22308) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_studyshelf_core_checksum_func_markdown_to_html() and 0xFFFF) != 36668) {
+    if ((lib.uniffi_studyshelf_core_checksum_func_markdown_to_html() and 0xFFFF) != 28697) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_studyshelf_core_checksum_func_get_page_aspect_ratio() and 0xFFFF) != 36602) {
@@ -1038,6 +1038,29 @@ public object FfiConverterFloat: FfiConverter<Float, Float> {
 
     override fun write(value: Float, buf: ByteBuffer) {
         buf.putFloat(value)
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterBoolean: FfiConverter<Boolean, Byte> {
+    override fun lift(value: Byte): Boolean {
+        return value.toInt() != 0
+    }
+
+    override fun read(buf: ByteBuffer): Boolean {
+        return lift(buf.get())
+    }
+
+    override fun lower(value: Boolean): Byte {
+        return if (value) 1.toByte() else 0.toByte()
+    }
+
+    override fun allocationSize(value: Boolean) = 1UL
+
+    override fun write(value: Boolean, buf: ByteBuffer) {
+        buf.put(lower(value))
     }
 }
 
@@ -1313,13 +1336,14 @@ public object FfiConverterTypePdfError : FfiConverterRustBuffer<PdfException> {
     )
     }
     
- fun `markdownToHtml`(`markdown`: kotlin.String): kotlin.String {
+ fun `markdownToHtml`(`markdown`: kotlin.String, `darkMode`: kotlin.Boolean): kotlin.String {
             return FfiConverterString.lift(
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_studyshelf_core_fn_func_markdown_to_html(
     
         
-        FfiConverterString.lower(`markdown`),_status)
+        FfiConverterString.lower(`markdown`),
+        FfiConverterBoolean.lower(`darkMode`),_status)
 }
     )
     }

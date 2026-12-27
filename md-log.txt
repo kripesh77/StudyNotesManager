@@ -1,0 +1,81 @@
+--------- beginning of main
+12-27 15:17:29.117  5049  5049 W stroke  : type=1400 audit(0.0:342842): avc: denied { dac_override } for capability=1 scontext=u:r:ipsec:s0 tcontext=u:r:ipsec:s0 tclass=capability permissive=0
+12-27 15:17:29.117  5049  5049 W stroke  : type=1400 audit(0.0:342843): avc: denied { dac_override } for capability=1 scontext=u:r:ipsec:s0 tcontext=u:r:ipsec:s0 tclass=capability permissive=0
+12-27 15:17:29.433  5050  5050 W stroke  : type=1400 audit(0.0:342844): avc: denied { dac_override } for capability=1 scontext=u:r:ipsec:s0 tcontext=u:r:ipsec:s0 tclass=capability permissive=0
+12-27 15:17:29.433  5050  5050 W stroke  : type=1400 audit(0.0:342845): avc: denied { dac_override } for capability=1 scontext=u:r:ipsec:s0 tcontext=u:r:ipsec:s0 tclass=capability permissive=0
+--------- beginning of system
+12-27 15:17:29.778   677   677 W wificond: Skip scan ssid for single scan: phuyalfashion_fpnti, bidur@vianet, Ts Cycle Shop, DiGiTech_wifi, T.S Cycle Store, DIGICOM
+12-27 15:17:29.842  1235  1356 E WifiVendorHal: getWifiLinkLayerStats_1_3_Internal(l.927) failed {.code = ERROR_NOT_SUPPORTED, .description = }
+12-27 15:17:29.847  4549  4549 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@8265483
+12-27 15:17:30.234   565   621 E libPowerHal: perfLockRel handle:59308
+12-27 15:17:30.375  4549  4549 W mple.studyshel: Accessing hidden field Landroid/content/pm/ApplicationInfo;->primaryCpuAbi:Ljava/lang/String; (greylist, reflection, allowed)
+12-27 15:17:30.409  5065  5065 E ocessService0:: Not starting debugger since process cannot load the jdwp agent.
+12-27 15:17:30.473  5065  5065 W ocessService0:0: type=1400 audit(0.0:342846): avc: denied { search } for name="theme" dev="mmcblk0p41" ino=293 scontext=u:r:isolated_app:s0:c512,c768 tcontext=u:object_r:theme_data_file:s0 tclass=dir permissive=0
+12-27 15:17:30.473  5065  5065 W ocessService0:0: type=1400 audit(0.0:342849): avc: denied { search } for name="theme" dev="mmcblk0p41" ino=293 scontext=u:r:isolated_app:s0:c512,c768 tcontext=u:object_r:theme_data_file:s0 tclass=dir permissive=0
+12-27 15:17:30.518  4549  5088 W chromium: [WARNING:net/dns/dns_config_service_android.cc:69] Failed to read DnsConfig.
+12-27 15:17:30.533  5065  5065 W ocessService0:0: type=1400 audit(0.0:342850): avc: denied { search } for name="theme" dev="mmcblk0p41" ino=293 scontext=u:r:isolated_app:s0:c512,c768 tcontext=u:object_r:theme_data_file:s0 tclass=dir permissive=0
+12-27 15:17:30.533  5065  5065 W ocessService0:0: type=1400 audit(0.0:342853): avc: denied { search } for name="theme" dev="mmcblk0p41" ino=293 scontext=u:r:isolated_app:s0:c512,c768 tcontext=u:object_r:theme_data_file:s0 tclass=dir permissive=0
+12-27 15:17:30.541  4549  4549 E libc    : Access denied finding property "ro.vendor.api_level"
+12-27 15:17:30.557  5065  5065 E libc    : Access denied finding property "ro.vendor.df.effect.conflict"
+12-27 15:17:30.775  4549  4549 W mple.studyshel: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (greylist, reflection, allowed)
+12-27 15:17:30.818  1235  1410 E AppScanObserverService: Result available, null observers for user: 0
+12-27 15:17:30.823  1235  1247 E WifiService: Permission violation - getScanResults not allowed for uid=10177, packageName=com.google.android.gms, reason=java.lang.SecurityException: Location mode is disabled for the device
+12-27 15:17:30.838 17648 17679 W WifiMonitor: no need getAvailableWifis
+12-27 15:17:30.838 17648 17679 W WifiMonitor: getScanResults has none
+--------- beginning of crash
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: FATAL EXCEPTION: main
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: Process: com.example.studyshelf, PID: 4549
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: java.lang.UnsatisfiedLinkError: Error looking up function 'uniffi_studyshelf_core_fn_func_markdown_to_html': undefined symbol: uniffi_studyshelf_core_fn_func_markdown_to_html
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: 	at com.sun.jna.Function.<init>(Function.java:255)
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: 	at com.sun.jna.NativeLibrary.getFunction(NativeLibrary.java:618)
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: 	at com.sun.jna.NativeLibrary.getFunction(NativeLibrary.java:594)
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: 	at com.sun.jna.NativeLibrary.getFunction(NativeLibrary.java:580)
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: 	at com.sun.jna.Native.register(Native.java:1900)
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: 	at com.sun.jna.Native.register(Native.java:1771)
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: 	at uniffi.studyshelf_core.UniffiLib.<clinit>(studyshelf_core.kt:755)
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: 	at uniffi.studyshelf_core.Studyshelf_coreKt.markdownToHtml(studyshelf_core.kt:1342)
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: 	at com.example.studyshelf.MarkdownReaderActivity.onCreate(MarkdownReaderActivity.kt:29)
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:7893)
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:7880)
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1306)
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3315)
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3489)
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:83)
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:135)
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:95)
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2073)
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:225)
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7563)
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:539)
+12-27 15:17:30.950  4549  4549 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:994)
+12-27 15:17:30.981  1235  1247 W ActivityTaskManager:   Force finishing activity com.example.studyshelf/.MarkdownReaderActivity
+12-27 15:17:30.985  1235  1247 W ActivityTaskManager:   Force finishing activity com.example.studyshelf/.FileTreeActivity
+12-27 15:17:30.986  1235  5108 W AES     : Exception Log handling...
+12-27 15:17:30.986  1235  5108 W AES     : Skipped - do not care third party apk
+12-27 15:17:31.030  1235  1342 W InputDispatcher: channel 'a30b58c com.example.studyshelf/com.example.studyshelf.FileTreeActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-27 15:17:31.031  1235  1342 E InputDispatcher: channel 'a30b58c com.example.studyshelf/com.example.studyshelf.FileTreeActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-27 15:17:31.032  1235  4126 W InputDispatcher: Attempted to unregister already unregistered input channel 'a30b58c com.example.studyshelf/com.example.studyshelf.FileTreeActivity (server)'
+12-27 15:17:31.057  1235  1262 W libprocessgroup: Failed to open process cgroup uid 99069 pid 5065: Permission denied
+12-27 15:17:31.057  1235  1262 E libprocessgroup: Error encountered killing process cgroup uid 99069 pid 5065: Permission denied
+12-27 15:17:31.061  1235  1253 W ActivityManager: setHasOverlayUi called on unknown pid: 4549
+12-27 15:17:31.134  5114  5114 E mple.studyshel: Unknown bits set in runtime_flags: 0x8000
+12-27 15:17:31.351  5114  5114 E libc    : Access denied finding property "ro.vendor.df.effect.conflict"
+12-27 15:17:31.482  1235  1253 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{b922216 u0 com.example.studyshelf/.MarkdownReaderActivity t-1 f}
+12-27 15:17:31.593  1235  3506 E WindowManager: App trying to use insecure INPUT_FEATURE_NO_INPUT_CHANNEL flag. Ignoring
+12-27 15:17:31.675  5114  5141 W Gralloc3: mapper 3.x is not supported
+12-27 15:17:31.677  5114  5141 E ion     : ioctl c0044901 failed with code -1: Invalid argument
+12-27 15:17:31.714  5114  5114 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@cd8f2f8
+12-27 15:17:31.804  1235  3506 E WindowManager: App trying to use insecure INPUT_FEATURE_NO_INPUT_CHANNEL flag. Ignoring
+12-27 15:17:32.098   565   621 E libPowerHal: perfLockRel handle:59309
+12-27 15:17:32.156  5114  5114 W mple.studyshel: Accessing hidden method Landroid/view/View;->getViewRootImpl()Landroid/view/ViewRootImpl; (greylist, reflection, allowed)
+12-27 15:17:32.156  5114  5114 W mple.studyshel: Accessing hidden field Landroid/view/View$AttachInfo;->mVisibleInsets:Landroid/graphics/Rect; (greylist, reflection, allowed)
+12-27 15:17:32.157  5114  5114 W mple.studyshel: Accessing hidden field Landroid/view/ViewRootImpl;->mAttachInfo:Landroid/view/View$AttachInfo; (greylist, reflection, allowed)
+12-27 15:17:32.365 32260 32421 E PowerKeeper.Event: oops, parse AM_RESTART_ACTIVITY_AI parameter error
+12-27 15:17:32.558  5114  5114 W Looper  : Slow Looper main: doFrame is 542ms late because of 9 msg, msg 1 took 550ms (seq=16 running=435ms runnable=2ms io=5ms late=91ms h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver)
+12-27 15:17:32.611 29440 29507 E ActivityThread: Failed to find provider info for user_dictionary
+12-27 15:17:32.611 29440 29507 W AbstractContentDataManager: AbstractContentDataManager.importRecords():379 importRecords() : Failed to open cursor
+12-27 15:17:32.848  5114  5141 W RenderInspector: QueueBuffer time out on com.example.studyshelf/com.example.studyshelf.FileTreeActivity, count=1, avg=26 ms, max=26 ms.
+12-27 15:17:32.852  1235  1356 E WifiVendorHal: getWifiLinkLayerStats_1_3_Internal(l.927) failed {.code = ERROR_NOT_SUPPORTED, .description = }
+12-27 15:17:35.862  1235  1356 E WifiVendorHal: getWifiLinkLayerStats_1_3_Internal(l.927) failed {.code = ERROR_NOT_SUPPORTED, .description = }
