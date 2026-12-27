@@ -1,9 +1,11 @@
 package com.example.studyshelf
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.provider.DocumentsContract
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -22,6 +24,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material.icons.Icons
@@ -36,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import com.example.studyshelf.data.FileRepository
+import com.example.studyshelf.data.PrefStorage
 
 class FileTreeActivity : ComponentActivity() {
 
@@ -57,6 +61,27 @@ class FileTreeActivity : ComponentActivity() {
         uri?.let { importFile(it) }
     }
 
+    private val pickFolderLauncher = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            try {
+                contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                )
+            } catch (e: SecurityException) {
+                // ignore
+            }
+            PrefStorage.init(this).saveRootUri(uri)
+            PrefStorage.init(this).savePermissionTaken(true)
+            val intent = Intent(this, FileTreeActivity::class.java).apply {
+                putExtra(EXTRA_TREE_URI, uri)
+                putExtra(EXTRA_TREE_DOC_ID, DocumentsContract.getTreeDocumentId(uri))
+            }
+            startActivity(intent)
+            finish()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val uri = intent.getParcelableExtra<Uri>(EXTRA_TREE_URI)
@@ -68,17 +93,23 @@ class FileTreeActivity : ComponentActivity() {
         rootUri = uri
         val repository = FileRepository(contentResolver)
         viewModel = ViewModelProvider(this, FileTreeViewModelFactory(repository, uri, currentDocId))[FileTreeViewModel::class.java]
+        val rootDocId = DocumentsContract.getTreeDocumentId(uri)
+        val showBackAtRoot = currentDocId.isNotEmpty() && currentDocId != rootDocId
 
         setContent {
             StudyShelfTheme {
-                FileTreeScreen(
-                    viewModel = viewModel,
-                    onItemClick = { item -> openItem(item) },
-                    onItemLongClick = { item -> showItemOptions(item) },
-                    onCreateFolder = { showCreateFolderDialog() },
-                    onImport = { pickImportFile() },
-                    onBack = { finish() }
-                )
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    FileTreeScreen(
+                        viewModel = viewModel,
+                        onItemClick = { item -> openItem(item) },
+                        onItemLongClick = { item -> showItemOptions(item) },
+                        onCreateFolder = { showCreateFolderDialog() },
+                        onImport = { pickImportFile() },
+                        onChangeFolder = { pickFolder() },
+                        onBack = { finish() },
+                        showBack = showBackAtRoot
+                    )
+                }
             }
         }
     }
@@ -159,6 +190,14 @@ class FileTreeActivity : ComponentActivity() {
         pickImportLauncher.launch(arrayOf("*/*"))
     }
 
+    private fun pickFolder() {
+        try {
+            pickFolderLauncher.launch(null)
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(this, "No file picker available. Install a file manager.", Toast.LENGTH_LONG).show()
+        }
+    }
+
     private fun importFile(sourceUri: Uri) {
         val cursor = contentResolver.query(sourceUri, null, null, null, null)
         val displayName = cursor?.use {
@@ -185,16 +224,27 @@ fun FileTreeScreen(
     onItemLongClick: (FileRepository.TreeItem) -> Unit,
     onCreateFolder: () -> Unit,
     onImport: () -> Unit,
-    onBack: () -> Unit
+    onChangeFolder: () -> Unit,
+    onBack: () -> Unit,
+    showBack: Boolean
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
             title = { Text(text = "StudyShelf") },
+            colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            ),
             navigationIcon = {
-                IconButton(onClick = onBack) {
-                    Icon(painter = androidx.compose.ui.res.painterResource(R.drawable.ic_arrow_back), contentDescription = "Back")
+                if (showBack) {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            painter = androidx.compose.ui.res.painterResource(R.drawable.ic_arrow_back),
+                            contentDescription = "Back",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
             },
             actions = {
@@ -203,11 +253,26 @@ fun FileTreeScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                IconButton(onClick = onChangeFolder) {
+                    Icon(
+                        painter = androidx.compose.ui.res.painterResource(R.drawable.ic_folder_open),
+                        contentDescription = "Change folder",
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+                }
                 IconButton(onClick = onCreateFolder) {
-                    Icon(painter = androidx.compose.ui.res.painterResource(R.drawable.ic_create_folder), contentDescription = "Create new folder")
+                    Icon(
+                        painter = androidx.compose.ui.res.painterResource(R.drawable.ic_create_folder),
+                        contentDescription = "Create new folder",
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
                 }
                 IconButton(onClick = onImport) {
-                    Icon(painter = androidx.compose.ui.res.painterResource(R.drawable.ic_upload_file), contentDescription = "Upload file")
+                    Icon(
+                        painter = androidx.compose.ui.res.painterResource(R.drawable.ic_upload_file),
+                        contentDescription = "Upload file",
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
                 }
                 }
             }
