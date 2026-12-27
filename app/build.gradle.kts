@@ -36,6 +36,13 @@ android {
     buildFeatures {
         compose = true
     }
+
+    packaging {
+        jniLibs {
+            pickFirsts.add("lib/**/libc++_shared.so")
+            pickFirsts.add("lib/**/libfbjni.so")
+        }
+    }
 }
 
 dependencies {
@@ -50,6 +57,9 @@ dependencies {
     implementation("io.github.oothp:android-pdf-viewer:3.2.0-beta06")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.fragment:fragment-ktx:1.8.1")
+    implementation("com.swmansion.enriched.markdown:compose:0.3.0")
+    implementation("com.swmansion.enriched.markdown:math:0.3.0")
+    implementation("com.swmansion.enriched.markdown:code-highlight:0.3.0")
 }
 
 val rustCoreDir = rootProject.file("rust/core")

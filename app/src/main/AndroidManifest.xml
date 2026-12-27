@@ -31,5 +31,10 @@
             android:label="@string/app_name"
             android:theme="@style/Theme.AppCompat.Light.NoActionBar"
             android:exported="false" />
+        <activity
+            android:name="com.example.studyshelf.MarkdownViewerActivity"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.StudyShelf"
+            android:exported="true" />
     </application>
 </manifest>

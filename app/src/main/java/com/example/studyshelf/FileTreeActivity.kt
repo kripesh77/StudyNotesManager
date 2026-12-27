@@ -91,7 +91,7 @@ class FileTreeActivity : ComponentActivity() {
             }
             startActivity(intent)
         } else if (item.displayName.endsWith(".md", ignoreCase = true)) {
-            val intent = Intent(this, MarkdownReaderActivity::class.java).apply {
+            val intent = Intent(this, MarkdownViewerActivity::class.java).apply {
                 putExtra("md_uri", item.uri)
             }
             startActivity(intent)
@@ -194,7 +194,7 @@ fun FileTreeScreen(
             title = { Text(text = "StudyShelf") },
             navigationIcon = {
                 IconButton(onClick = onBack) {
-                    Icon(imageVector = Icons.Filled.ArrowBack, contentDescription = "Back")
+                    Icon(painter = androidx.compose.ui.res.painterResource(R.drawable.ic_arrow_back), contentDescription = "Back")
                 }
             },
             actions = {
