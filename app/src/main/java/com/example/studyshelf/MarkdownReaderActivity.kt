@@ -30,7 +30,8 @@ class MarkdownReaderActivity : AppCompatActivity() {
             val bg = if (darkMode) "#1e1e1e" else "#ffffff"
             val fg = if (darkMode) "#e0e0e0" else "#000000"
             val fullHtml = """<!DOCTYPE html><html><head><meta charset="utf-8">
-                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' content:; font-src 'self';">
+                <link rel="stylesheet" href="file:///android_asset/katex/katex.min.css">
+                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' content: file:; font-src 'self' file:;">
                 <style>
                     body { font-family: sans-serif; padding: 16px; background: $bg; color: $fg; }
                     table { border-collapse: collapse; width: 100%; }
@@ -38,8 +39,22 @@ class MarkdownReaderActivity : AppCompatActivity() {
                     pre { background: #333; color: #eee; padding: 12px; overflow-x: auto; border-radius: 4px; }
                     code { background: #333; color: #eee; padding: 2px 4px; border-radius: 2px; }
                     img { max-width: 100%; }
-                    .dark { }
-                </style></head><body>$html</body></html>"""
+                </style></head><body>$html
+                <script src="file:///android_asset/katex/katex.min.js"></script>
+                <script src="file:///android_asset/katex/auto-render.min.js"></script>
+                <script>
+                    document.addEventListener("DOMContentLoaded", function() {
+                        renderMathInElement(document.body, {
+                            delimiters: [
+                                {left: "$", right: "$", display: true},
+                                {left: "$", right: "$", display: false},
+                                {left: "\\[", right: "\\]", display: true},
+                                {left: "\\(", right: "\\)", display: false}
+                            ]
+                        });
+                    });
+                </script>
+                </body></html>"""
             webView.loadDataWithBaseURL("file:///android_asset/", fullHtml, "text/html", "UTF-8", null)
         }
     }

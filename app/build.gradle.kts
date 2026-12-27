@@ -85,23 +85,19 @@ tasks.register<Copy>("copyRustLib") {
 
 tasks.register<Exec>("buildUniffiBindgen") {
     group = "rust"
-    description = "Build uniffi-bindgen binary"
-    workingDir = rustCoreDir
-    commandLine("cargo", "build", "--bin", "uniffi-bindgen", "--release")
-    environment = mapOf(
-        "PATH" to "$msvcPath;${System.getenv("PATH")}",
-    )
+    description = "No-op: use pre-built uniffi-bindgen from cargo"
+    // Pre-built binary at C:/Users/kg977/.cargo/bin/uniffi-bindgen.exe
 }
 
 tasks.register<Exec>("generateUniffiBindings") {
     group = "rust"
-    description = "Generate Kotlin bindings from release build"
-    dependsOn("buildRustRelease", "buildUniffiBindgen", "copyRustLib")
+    description = "Generate Kotlin bindings from release .so"
+    dependsOn("buildRustRelease", "copyRustLib")
     workingDir = rustCoreDir
     commandLine(
-        "$rustCoreDir/target/release/uniffi-bindgen.exe",
+        "C:/Users/kg977/.cargo/bin/uniffi-bindgen.exe",
         "generate",
-        "--library", "$rustCoreDir/target/release/studyshelf_core.dll",
+        "--library", "$rustCoreDir/target/armv7-linux-androideabi/release/libstudyshelf_core.so",
         "--language", "kotlin",
         "--out-dir", "$projectDir/src/main/java"
     )
