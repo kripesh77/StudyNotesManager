@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    compileSdk = 33
+    compileSdk = 36
     namespace = "com.example.studyshelf"
 
     defaultConfig {
@@ -41,7 +41,7 @@ android {
 
 dependencies {
     implementation("net.java.dev.jna:jna:5.14.0@aar")
-    implementation(platform("androidx.compose:compose-bom:2023.06.00"))
+    implementation(platform("androidx.compose:compose-bom:2025.01.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.material3:material3")

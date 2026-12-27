@@ -45,12 +45,10 @@ class FileTreeActivity : ComponentActivity() {
         const val REQUEST_IMPORT = 1001
     }
 
-    private val treeUri: Uri by lazy {
-        intent.getParcelableExtra<Uri>(EXTRA_TREE_URI) ?: throw IllegalArgumentException("Missing tree URI")
-    }
+    private lateinit var rootUri: Uri
 
     private val currentDocId: String by lazy {
-        intent.getStringExtra(EXTRA_TREE_DOC_ID) ?: treeUri.lastPathSegment ?: ""
+        intent.getStringExtra(EXTRA_TREE_DOC_ID) ?: ""
     }
 
     private lateinit var viewModel: FileTreeViewModel
@@ -61,8 +59,15 @@ class FileTreeActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val uri = intent.getParcelableExtra<Uri>(EXTRA_TREE_URI)
+        if (uri == null) {
+            Toast.makeText(this, "Folder no longer available. Please pick a folder again.", Toast.LENGTH_SHORT).show()
+            finish()
+            return
+        }
+        rootUri = uri
         val repository = FileRepository(contentResolver)
-        viewModel = ViewModelProvider(this, FileTreeViewModelFactory(repository, treeUri, currentDocId))[FileTreeViewModel::class.java]
+        viewModel = ViewModelProvider(this, FileTreeViewModelFactory(repository, uri, currentDocId))[FileTreeViewModel::class.java]
 
         setContent {
             StudyShelfTheme {
@@ -81,7 +86,7 @@ class FileTreeActivity : ComponentActivity() {
     private fun openItem(item: FileRepository.TreeItem) {
         if (item.isDirectory) {
             val intent = Intent(this, FileTreeActivity::class.java).apply {
-                putExtra(EXTRA_TREE_URI, treeUri)
+                putExtra(EXTRA_TREE_URI, rootUri)
                 putExtra(EXTRA_TREE_DOC_ID, item.uri.lastPathSegment)
             }
             startActivity(intent)
