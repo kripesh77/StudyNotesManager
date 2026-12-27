@@ -54,7 +54,6 @@ An offline study notes manager. The user picks a root folder. Inside it: semeste
 | File access | Kotlin lists and changes files with `DocumentsContract`; Rust receives file descriptors | Rust cannot open SAF URIs by path |
 | Offline | No `INTERNET` permission in the manifest | The system enforces it |
 
-### Boundary rules
 - **Rust:** PDF rendering and text extraction, Markdown parsing, indexing, search, database.
 - **Kotlin:** UI, navigation, permissions, file operations, settings.
 - No Rust or file work on the main thread.
@@ -95,7 +94,7 @@ Required techniques: render only visible pages plus one on each side, keep a siz
 | 1 | Folder picker, saved permission, file tree, create/rename/move/delete, import | Changes appear in the phone's file manager and survive restart |
 | 2 | PDF reader | Large PDF scrolls and zooms; reopens at last page; memory stays stable |
 | 3 | Markdown reader and editor | A sample with table, code, math and image renders in airplane mode |
-| 4 | Indexing and search | Finds a word inside a PDF and opens that page |
+| 4 | Indexing and search (PDFium indexing in separate process — PDFium is not thread-safe) | Finds a word inside a PDF and opens that page |
 | 5 | Bookmarks, recents, dark mode, empty and error states, missing-folder crash fix | Corrupt, password-protected and missing files do not crash |
 | 6 | Profiling, tests, signed release APKs per ABI (v7a and arm64), README | Targets in section 3 are measured and reported |
 

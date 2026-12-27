@@ -14,11 +14,9 @@ android {
         targetSdk = 29
         versionCode = 1
         versionName = "1.0"
-        ndk {
-            abiFilters.add("armeabi-v7a")
-            abiFilters.add("arm64-v8a")
-            abiFilters.add("x86_64")
-        }
+    ndk {
+        abiFilters.add("armeabi-v7a")
+    }
     }
 
     buildTypes {
@@ -49,7 +47,7 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.activity:activity-compose:1.6.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.5.1")
-    implementation("androidx.pdf:pdf-viewer-fragment:1.0.0-beta01")
+    implementation("io.github.oothp:android-pdf-viewer:3.2.0-beta06")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.fragment:fragment-ktx:1.8.1")
 }

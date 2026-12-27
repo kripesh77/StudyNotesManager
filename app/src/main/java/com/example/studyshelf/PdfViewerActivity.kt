@@ -3,23 +3,30 @@ package com.example.studyshelf
 import android.net.Uri
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
-import androidx.fragment.app.commit
-import androidx.pdf.viewer.fragment.PdfViewerFragment
+import com.github.barteksc.pdfviewer.PDFView
 
 class PdfViewerActivity : AppCompatActivity() {
-    @Suppress("NewApi") // PdfViewerFragment requires API 31+ at runtime; testing on API 29
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val pdfView = PDFView(this, null)
+        setContentView(pdfView)
         val uri = intent.getParcelableExtra<Uri>("pdf_uri")
-        if (uri == null) {
-            finish()
-            return
+        if (uri != null) {
+            val input = contentResolver.openInputStream(uri)
+            if (input != null) {
+            val prefs = getSharedPreferences("pdf_prefs", MODE_PRIVATE)
+            val lastPage = prefs.getInt(uri.toString(), 0)
+            pdfView.fromStream(input)
+                .enableSwipe(true)
+                .swipeHorizontal(false)
+                .enableDoubletap(true)
+                .defaultPage(lastPage)
+                .onPageChange { page, _ ->
+                    prefs.edit().putInt(uri.toString(), page).apply()
+                }
+                .nightMode(false)
+                .load()
+            }
         }
-        val fragment = PdfViewerFragment()
-        supportFragmentManager.commit {
-            replace(android.R.id.content, fragment)
-        }
-        supportFragmentManager.executePendingTransactions()
-        fragment.documentUri = uri
     }
 }

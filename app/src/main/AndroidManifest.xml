@@ -24,7 +24,7 @@
         <activity
             android:name="com.example.studyshelf.PdfViewerActivity"
             android:label="@string/app_name"
-            android:theme="@style/Theme.StudyShelf"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar"
             android:exported="false" />
     </application>
 </manifest>
