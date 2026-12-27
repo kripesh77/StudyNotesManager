@@ -15,6 +15,9 @@ impl fmt::Display for CoreError {
 
 uniffi::setup_scaffolding!();
 
+mod pdf;
+pub use pdf::*;
+
 #[uniffi::export]
 fn hello() -> Result<String, CoreError> {
     Ok("Hello from Rust".to_string())

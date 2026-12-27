@@ -91,7 +91,10 @@ class FileTreeActivity : ComponentActivity() {
             }
             startActivity(intent)
         } else {
-            Toast.makeText(this, "Selected: ${item.displayName}", Toast.LENGTH_SHORT).show()
+            val intent = Intent(this, PdfViewerActivity::class.java).apply {
+                putExtra("pdf_uri", item.uri)
+            }
+            startActivity(intent)
         }
     }
 

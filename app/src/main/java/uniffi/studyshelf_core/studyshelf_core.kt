@@ -728,10 +728,17 @@ internal object IntegrityCheckingUniffiLib {
     init {
         Native.register(IntegrityCheckingUniffiLib::class.java, findLibraryName(componentName = "studyshelf_core"))
         uniffiCheckContractApiVersion(this)
+        uniffiCheckApiChecksums(this)
     }
 
     internal fun ensureInitialized() = Unit
     external fun uniffi_studyshelf_core_checksum_func_hello(
+    ): Int
+    external fun uniffi_studyshelf_core_checksum_func_get_page_aspect_ratio(
+    ): Int
+    external fun uniffi_studyshelf_core_checksum_func_get_page_count(
+    ): Int
+    external fun uniffi_studyshelf_core_checksum_func_render_pdf_page(
     ): Int
     external fun ffi_studyshelf_core_uniffi_contract_version(
     ): Int
@@ -750,6 +757,12 @@ internal object UniffiLib {
 
     internal fun ensureInitialized() = Unit
     external fun uniffi_studyshelf_core_fn_func_hello(uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_studyshelf_core_fn_func_get_page_aspect_ratio(`pdfBytes`: RustBuffer.ByValue,`pageIndex`: Int,uniffi_out_err: Pointer, 
+    ): Float
+    external fun uniffi_studyshelf_core_fn_func_get_page_count(`pdfBytes`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Int
+    external fun uniffi_studyshelf_core_fn_func_render_pdf_page(`pdfBytes`: RustBuffer.ByValue,`pageIndex`: Int,`scale`: Float,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun ffi_studyshelf_core_rustbuffer_alloc(`size`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -868,6 +881,21 @@ private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI contract version mismatch: try cleaning and rebuilding your project")
     }
 }
+@Suppress("UNUSED_PARAMETER")
+private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
+    if ((lib.uniffi_studyshelf_core_checksum_func_hello() and 0xFFFF) != 22308) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_studyshelf_core_checksum_func_get_page_aspect_ratio() and 0xFFFF) != 36602) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_studyshelf_core_checksum_func_get_page_count() and 0xFFFF) != 42411) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_studyshelf_core_checksum_func_render_pdf_page() and 0xFFFF) != 37654) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+}
 
 /**
  * @suppress
@@ -963,6 +991,52 @@ object NoHandle
 /**
  * @suppress
  */
+public object FfiConverterUInt: FfiConverter<UInt, Int> {
+    override fun lift(value: Int): UInt {
+        return value.toUInt()
+    }
+
+    override fun read(buf: ByteBuffer): UInt {
+        return lift(buf.getInt())
+    }
+
+    override fun lower(value: UInt): Int {
+        return value.toInt()
+    }
+
+    override fun allocationSize(value: UInt) = 4UL
+
+    override fun write(value: UInt, buf: ByteBuffer) {
+        buf.putInt(value.toInt())
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterFloat: FfiConverter<Float, Float> {
+    override fun lift(value: Float): Float {
+        return value
+    }
+
+    override fun read(buf: ByteBuffer): Float {
+        return buf.getFloat()
+    }
+
+    override fun lower(value: Float): Float {
+        return value
+    }
+
+    override fun allocationSize(value: Float) = 4UL
+
+    override fun write(value: Float, buf: ByteBuffer) {
+        buf.putFloat(value)
+    }
+}
+
+/**
+ * @suppress
+ */
 public object FfiConverterString: FfiConverter<String, RustBuffer.ByValue> {
     // Note: we don't inherit from FfiConverterRustBuffer, because we use a
     // special encoding when lowering/lifting.  We can use `RustBuffer.len` to
@@ -1014,6 +1088,73 @@ public object FfiConverterString: FfiConverter<String, RustBuffer.ByValue> {
         val byteBuf = toUtf8(value)
         buf.putInt(byteBuf.limit())
         buf.put(byteBuf)
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterByteArray: FfiConverterRustBuffer<ByteArray> {
+    override fun read(buf: ByteBuffer): ByteArray {
+        val len = buf.getInt()
+        val byteArr = ByteArray(len)
+        buf.get(byteArr)
+        return byteArr
+    }
+    override fun allocationSize(value: ByteArray): ULong {
+        return 4UL + value.size.toULong()
+    }
+    override fun write(value: ByteArray, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        buf.put(value)
+    }
+}
+
+
+
+data class RenderedPage (
+    var `width`: kotlin.UInt
+    , 
+    var `height`: kotlin.UInt
+    , 
+    var `rgba`: kotlin.ByteArray
+    , 
+    var `pageCount`: kotlin.UInt
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRenderedPage: FfiConverterRustBuffer<RenderedPage> {
+    override fun read(buf: ByteBuffer): RenderedPage {
+        return RenderedPage(
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterByteArray.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: RenderedPage) = (
+            FfiConverterUInt.allocationSize(value.`width`) +
+            FfiConverterUInt.allocationSize(value.`height`) +
+            FfiConverterByteArray.allocationSize(value.`rgba`) +
+            FfiConverterUInt.allocationSize(value.`pageCount`)
+    )
+
+    override fun write(value: RenderedPage, buf: ByteBuffer) {
+            FfiConverterUInt.write(value.`width`, buf)
+            FfiConverterUInt.write(value.`height`, buf)
+            FfiConverterByteArray.write(value.`rgba`, buf)
+            FfiConverterUInt.write(value.`pageCount`, buf)
     }
 }
 
@@ -1072,12 +1213,134 @@ public object FfiConverterTypeCoreError : FfiConverterRustBuffer<CoreException> 
     }
 
 }
+
+
+
+
+
+sealed class PdfException: kotlin.Exception() {
+    
+    class LoadFailed(
+        
+        val `msg`: kotlin.String
+        ) : PdfException() {
+        override val message
+            get() = "msg=${ `msg` }"
+    }
+    
+    class RenderFailed(
+        
+        val `msg`: kotlin.String
+        ) : PdfException() {
+        override val message
+            get() = "msg=${ `msg` }"
+    }
+    
+
+    
+
+
+    companion object ErrorHandler : UniffiRustCallStatusErrorHandler<PdfException> {
+        override fun lift(error_buf: RustBuffer.ByValue): PdfException = FfiConverterTypePdfError.lift(error_buf)
+    }
+
+    
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePdfError : FfiConverterRustBuffer<PdfException> {
+    override fun read(buf: ByteBuffer): PdfException {
+        
+
+        return when(buf.getInt()) {
+            1 -> PdfException.LoadFailed(
+                FfiConverterString.read(buf),
+                )
+            2 -> PdfException.RenderFailed(
+                FfiConverterString.read(buf),
+                )
+            else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: PdfException): ULong {
+        return when(value) {
+            is PdfException.LoadFailed -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterString.allocationSize(value.`msg`)
+            )
+            is PdfException.RenderFailed -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterString.allocationSize(value.`msg`)
+            )
+        }
+    }
+
+    override fun write(value: PdfException, buf: ByteBuffer) {
+        when(value) {
+            is PdfException.LoadFailed -> {
+                buf.putInt(1)
+                FfiConverterString.write(value.`msg`, buf)
+                Unit
+            }
+            is PdfException.RenderFailed -> {
+                buf.putInt(2)
+                FfiConverterString.write(value.`msg`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+
+}
     @Throws(CoreException::class) fun `hello`(): kotlin.String {
             return FfiConverterString.lift(
     uniffiRustCallWithError(CoreException) { _status ->
     UniffiLib.uniffi_studyshelf_core_fn_func_hello(
     
         _status)
+}
+    )
+    }
+    
+
+    @Throws(PdfException::class) fun `getPageAspectRatio`(`pdfBytes`: kotlin.ByteArray, `pageIndex`: kotlin.UInt): kotlin.Float {
+            return FfiConverterFloat.lift(
+    uniffiRustCallWithError(PdfException) { _status ->
+    UniffiLib.uniffi_studyshelf_core_fn_func_get_page_aspect_ratio(
+    
+        
+        FfiConverterByteArray.lower(`pdfBytes`),
+        FfiConverterUInt.lower(`pageIndex`),_status)
+}
+    )
+    }
+    
+
+    @Throws(PdfException::class) fun `getPageCount`(`pdfBytes`: kotlin.ByteArray): kotlin.UInt {
+            return FfiConverterUInt.lift(
+    uniffiRustCallWithError(PdfException) { _status ->
+    UniffiLib.uniffi_studyshelf_core_fn_func_get_page_count(
+    
+        
+        FfiConverterByteArray.lower(`pdfBytes`),_status)
+}
+    )
+    }
+    
+
+    @Throws(PdfException::class) fun `renderPdfPage`(`pdfBytes`: kotlin.ByteArray, `pageIndex`: kotlin.UInt, `scale`: kotlin.Float): RenderedPage {
+            return FfiConverterTypeRenderedPage.lift(
+    uniffiRustCallWithError(PdfException) { _status ->
+    UniffiLib.uniffi_studyshelf_core_fn_func_render_pdf_page(
+    
+        
+        FfiConverterByteArray.lower(`pdfBytes`),
+        FfiConverterUInt.lower(`pageIndex`),
+        FfiConverterFloat.lower(`scale`),_status)
 }
     )
     }

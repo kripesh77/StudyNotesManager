@@ -5,6 +5,7 @@ plugins {
 
 android {
     compileSdk = 36
+    compileSdkExtension = 19
     namespace = "com.example.studyshelf"
 
     defaultConfig {
@@ -48,7 +49,9 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.activity:activity-compose:1.6.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.5.1")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.6.0")
+    implementation("androidx.pdf:pdf-viewer-fragment:1.0.0-beta01")
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.fragment:fragment-ktx:1.8.1")
 }
 
 val rustCoreDir = rootProject.file("rust/core")
@@ -97,9 +100,9 @@ abiTargets.forEach { (abi, rustTarget) ->
     copyNdkLibTask(abi, rustTarget)
 }
 
-tasks.named("preBuild") {
-    dependsOn(abiTargets.keys.map { "copyNdkLib$it" })
-}
+// tasks.named("preBuild") {
+//     dependsOn(abiTargets.keys.map { "copyNdkLib$it" })
+// }
 
 tasks.register("buildAllNdkLibs") {
     group = "cargo-ndk"

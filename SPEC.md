@@ -35,7 +35,7 @@ An offline study notes manager. The user picks a root folder. Inside it: semeste
 
 **Not in version 1:** cloud sync, accounts, PDF annotation, OCR, AI features.
 
-## 2. Decisions
+- **Library preference:** Prefer maintained, widely used libraries over custom code. Propose the library before writing custom code for any new feature.
 
 | Topic | Decision | Reason |
 |---|---|---|
@@ -96,7 +96,7 @@ Required techniques: render only visible pages plus one on each side, keep a siz
 | 2 | PDF reader | Large PDF scrolls and zooms; reopens at last page; memory stays stable |
 | 3 | Markdown reader and editor | A sample with table, code, math and image renders in airplane mode |
 | 4 | Indexing and search | Finds a word inside a PDF and opens that page |
-| 5 | Bookmarks, recents, dark mode, empty and error states | Corrupt, password-protected and missing files do not crash |
+| 5 | Bookmarks, recents, dark mode, empty and error states, missing-folder crash fix | Corrupt, password-protected and missing files do not crash |
 | 6 | Profiling, tests, signed release APKs per ABI (v7a and arm64), README | Targets in section 3 are measured and reported |
 
 ## 5. Agent rules
